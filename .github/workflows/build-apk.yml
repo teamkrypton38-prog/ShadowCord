@@ -26,36 +26,22 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Extract Source
+      - name: Extract ShadowCord Source
         run: unzip -o ShadowCord_Discord_Client_SRC.zip -d source
 
-      - name: Fix Java Kotlin JVM Targets
+      - name: Fix Java Target
         run: |
-          FILE=$(find source -path "*/app/build.gradle" -o -path "*/app/build.gradle.kts" | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "App Gradle file not found"
-            exit 1
-          fi
-          echo "Found: $FILE"
-          if [[ "$FILE" == *.kts ]]; then
-            sed -i '/android {/a\
-                compileOptions {\
-                    sourceCompatibility = JavaVersion.VERSION_17\
-                    targetCompatibility = JavaVersion.VERSION_17\
-                }\
-                kotlinOptions {\
-                    jvmTarget = "17"\
-                }' "$FILE"
-          else
-            sed -i '/android {/a\
-                compileOptions {\
-                    sourceCompatibility JavaVersion.VERSION_17\
-                    targetCompatibility JavaVersion.VERSION_17\
-                }\
-                kotlinOptions {\
-                    jvmTarget = "17"\
-                }' "$FILE"
-          fi
+          FILE="source/app/build.gradle"
+
+          sed -i '/compileOptions {/,/}/d' "$FILE"
+
+          sed -i '/android {/a\
+              compileOptions {\
+                  sourceCompatibility JavaVersion.VERSION_1_8\
+                  targetCompatibility JavaVersion.VERSION_1_8\
+              }' "$FILE"
+
+          cat "$FILE"
 
       - name: Build APK
         run: |
@@ -66,4 +52,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ShadowCord-APK
-          path: source/**/build/outputs/apk/debug/*.apk
+          path: source/app/build/outputs/apk/debug/*.apk
